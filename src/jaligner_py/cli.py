@@ -34,8 +34,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        s1 = read_sequence(args.sequence1)
-        s2 = read_sequence(args.sequence2)
+        s1 = read_sequence(args.sequence1, "A")
+        s2 = read_sequence(args.sequence2, "B")
         matrix = load_matrix(args.matrix)
         alignment = align_sequences(s1.residues, s2.residues, matrix, args.open, args.extend)
     except (JAlignerError, OSError) as exc:

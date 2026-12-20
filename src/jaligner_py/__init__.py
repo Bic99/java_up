@@ -50,6 +50,6 @@ def align_files(
 
     Ported from ``AlignCommandLine.main()`` (parse, load matrix, align).
     """
-    a = read_sequence(path_a)
-    b = read_sequence(path_b)
+    a = read_sequence(path_a, "A")
+    b = read_sequence(path_b, "B")
     return align_sequences(a.residues, b.residues, _resolve(matrix), gap_open, gap_extend)

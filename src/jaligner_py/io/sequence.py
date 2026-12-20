@@ -66,11 +66,17 @@ def _split_header(header: str) -> tuple[str, str]:
     return name, description
 
 
-def parse_sequence_text(text: str, source: str = "<string>") -> ParsedSequence:
+def _empty_message(source: str, label: str, why: str) -> str:
+    which = f"sequence {label}" if label else "sequence"
+    return f"{which} is empty ({why}): {source}"
+
+
+def parse_sequence_text(text: str, source: str = "<string>", label: str = "") -> ParsedSequence:
     """Parse the contents of a sequence file.
 
     Ported from ``SequenceParser.parse(File)``. Raises ``EmptySequenceError``
-    naming ``source`` when nothing remains (ADR 0006). The original raised for a
+    naming ``source`` (and ``label``, e.g. "A" or "B", the position of the
+    sequence in the alignment) when nothing remains (ADR 0006). The original raised for a
     file with no lines at all but let a header-only or blank record through as
     an empty sequence; both are errors here.
     """
@@ -78,7 +84,7 @@ def parse_sequence_text(text: str, source: str = "<string>") -> ParsedSequence:
     if lines and lines[-1] == "":
         lines.pop()  # BufferedReader.readLine() never yields a trailing empty line
     if not lines:
-        raise EmptySequenceError(f"{source}: sequence is empty (no lines)")
+        raise EmptySequenceError(_empty_message(source, label, "the file has no lines"))
 
     name: str | None = None
     description: str | None = None
@@ -91,15 +97,15 @@ def parse_sequence_text(text: str, source: str = "<string>") -> ParsedSequence:
     parts.extend(prepare(line) for line in lines[1:])
     residues = "".join(parts)
     if not residues:
-        raise EmptySequenceError(f"{source}: sequence is empty")
+        raise EmptySequenceError(_empty_message(source, label, "no residues after parsing"))
     return ParsedSequence(residues, name, description)
 
 
-def read_sequence(path: str | Path) -> ParsedSequence:
+def read_sequence(path: str | Path, label: str = "") -> ParsedSequence:
     """Read and parse a FASTA or plain sequence file.
 
     Ported from ``SequenceParser.parse(File)``.
     """
     p = Path(path)
     text = p.read_text(encoding="utf-8", errors="replace")
-    return parse_sequence_text(text, source=str(p))
+    return parse_sequence_text(text, source=str(p), label=label)
