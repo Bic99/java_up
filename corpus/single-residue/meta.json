@@ -1,0 +1,8 @@
+{
+  "case": "single-residue",
+  "testing": "length-1 input",
+  "len_a": 1,
+  "len_b": 60,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

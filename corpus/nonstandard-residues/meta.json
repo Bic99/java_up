@@ -1,0 +1,8 @@
+{
+  "case": "nonstandard-residues",
+  "testing": "X B Z U -- scored from matrix, treated as mismatch, or rejected?",
+  "len_a": 26,
+  "len_b": 26,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

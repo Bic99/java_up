@@ -1,0 +1,39 @@
+# Architecture Decision Records
+
+Format: see `.claude/agents/ba-architect.md`.
+
+| ADR | Title | Status | Resolves | Numerical impact |
+|---|---|---|---|---|
+| [0001](0001-package-layout.md) | Package layout and public API | **Accepted** | Q-08 | No |
+| [0002](0002-affine-gap-penalty-convention.md) | Affine gap penalty convention | **Accepted** | Q-01 | **Yes — every gap-containing score** |
+| [0003](0003-traceback-tie-breaking.md) | Traceback tie-breaking | **Accepted** | Q-06 | No (alignments, not scores) |
+| [0004](0004-scoring-matrix-representation.md) | Scoring matrix representation | **Accepted** | part of Q-04 | Yes, via 0008 |
+| [0005](0005-dependency-policy.md) | Dependency policy | **Accepted** | — | No |
+| [0006](0006-error-model-for-degenerate-input.md) | Error model for degenerate input | **Accepted** | Q-02 | Yes, one declared deviation |
+| [0007](0007-residue-alphabet.md) | Residue alphabet — J and O | **Accepted** | Q-03 | No |
+| [0008](0008-gap-and-stop-characters-in-input.md) | Gap and stop characters in input | **Accepted** | Q-04 | Yes, one declared deviation |
+
+The full set of six required by `CLAUDE.md` is now drafted, plus 0007 and 0008
+which arose from the register.
+
+**All eight are Accepted as of 2026-12-20.** Sprint 2 may build against the
+whole set. Any further decision needs a new ADR; none of these may be changed
+in passing by an implementing agent.
+
+## Declared deviations from the original
+
+| case | deviation | ADR |
+|---|---|---|
+| `corpus/empty-a` | raises `EmptySequenceError` instead of returning `-Infinity` | 0006 |
+| `corpus/gapped-input` | raises `GapCharacterInInputError` instead of scoring `-` as 0.0 | 0008 |
+
+Two. That is about the limit of what can honestly be called a faithful port.
+Each further deviation needs its own ADR, and a third should prompt a
+conversation about whether this is still a port at all.
+
+## Open questions still without an ADR
+
+Q-05 (lowercase silently uppercased — reproduce, but confirm nothing upstream
+relies on case) and Q-07 (short/int/heap limits — needs the realistic maximum
+sequence length). Both are questions for the two bioinformaticians rather than
+design decisions.

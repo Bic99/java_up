@@ -1,0 +1,8 @@
+{
+  "case": "antibody-vh-self-mutated",
+  "testing": "VH against a point variant; the actual biologics use case",
+  "len_a": 98,
+  "len_b": 98,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

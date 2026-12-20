@@ -1,0 +1,8 @@
+{
+  "case": "local-in-noise",
+  "testing": "shared motif inside unrelated flanks; the point of local alignment",
+  "len_a": 105,
+  "len_b": 105,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

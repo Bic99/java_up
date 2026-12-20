@@ -1,0 +1,8 @@
+{
+  "case": "antibody-vh-vl",
+  "testing": "real antibody variable domains; the intended application",
+  "len_a": 98,
+  "len_b": 95,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

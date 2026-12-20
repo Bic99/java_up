@@ -1,0 +1,12 @@
+{
+  "_comment": "Agent teams are deliberately OFF. On Pro, each teammate is a separate Claude Code instance sending its own requests against the same usage limit. See docs/BUDGET.md before enabling.",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  },
+  "permissions": {
+    "deny": [
+      "Edit(legacy/**)",
+      "Write(legacy/**)"
+    ]
+  }
+}

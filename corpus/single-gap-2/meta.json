@@ -1,0 +1,8 @@
+{
+  "case": "single-gap-2",
+  "testing": "deletion of exactly 2 residue(s) -- AFFINE GAP DISCRIMINATOR: a JAligner/EMBOSS delta equal to the extend penalty here means the two disagree on whether gap-open includes the first extend",
+  "len_a": 60,
+  "len_b": 58,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

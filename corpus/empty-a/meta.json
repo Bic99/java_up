@@ -1,0 +1,8 @@
+{
+  "case": "empty-a",
+  "testing": "zero-length input; defined behaviour or error?",
+  "len_a": 0,
+  "len_b": 60,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

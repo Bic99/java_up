@@ -1,0 +1,8 @@
+{
+  "case": "gapped-input",
+  "testing": "a row lifted from an existing alignment: '-' passes validation and scores 0.0 against every residue because BLOSUM62 has no '-' entry. DECLARED DEVIATION: the port raises GapCharacterInInputError (ADR 0008)",
+  "len_a": 60,
+  "len_b": 60,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

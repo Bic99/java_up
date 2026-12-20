@@ -1,0 +1,8 @@
+{
+  "case": "unrelated",
+  "testing": "two independent random sequences; near-zero local score",
+  "len_a": 60,
+  "len_b": 60,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

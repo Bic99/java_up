@@ -1,0 +1,8 @@
+{
+  "case": "identical",
+  "testing": "trivial maximal self-alignment",
+  "len_a": 60,
+  "len_b": 60,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

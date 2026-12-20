@@ -1,0 +1,8 @@
+{
+  "case": "long-gap-20",
+  "testing": "20-residue deletion; affine penalty should dominate",
+  "len_a": 60,
+  "len_b": 40,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

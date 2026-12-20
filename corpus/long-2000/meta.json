@@ -1,0 +1,8 @@
+{
+  "case": "long-2000",
+  "testing": "performance and any fixed-array or overflow limits",
+  "len_a": 2000,
+  "len_b": 2000,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

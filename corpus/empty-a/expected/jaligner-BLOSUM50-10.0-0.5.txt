@@ -1,0 +1,6 @@
+SCORE=-Infinity
+IDENTITY=0
+GAPS=0
+LEN=0
+A1=
+A2=
