@@ -114,6 +114,13 @@ def build() -> dict[str, tuple[str, str, str]]:
         _rand(rng, 2000), _rand(rng, 2000),
         "performance and any fixed-array or overflow limits",
     )
+    # Added after the original cases and drawing no random numbers, so every
+    # earlier case is byte-identical to a previous run.
+    cases["star-residue"] = (
+        "ACD*FGHIK", "ACDEFGHIKLMNPQRSTVWY",
+        "'*' is whitelisted AND defined by BLOSUM62 (*:E = -4); ADR 0008's own "
+        "example. Scoring it 0.0 instead would give 48.0, not 44.0",
+    )
     return cases
 
 
