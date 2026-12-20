@@ -33,6 +33,19 @@ VL = (
 )
 
 
+# Machine-readable markers merged into meta.json (read by compare.py and
+# tests/golden). A declared deviation is an ADR-sanctioned difference from the
+# original; the port must raise exactly ``expected_error``.
+EXTRA_META: dict[str, dict[str, object]] = {
+    "empty-a": {
+        "declared_deviation": {"adr": "0006", "expected_error": "EmptySequenceError"},
+    },
+    "gapped-input": {
+        "declared_deviation": {"adr": "0008", "expected_error": "GapCharacterInInputError"},
+    },
+}
+
+
 def _rand(rng: random.Random, n: int) -> str:
     return "".join(rng.choice(AA) for _ in range(n))
 
@@ -108,22 +121,22 @@ def write(root: Path, cases: dict[str, tuple[str, str, str]]) -> None:
     for case_id, (a, b, why) in cases.items():
         d = root / case_id
         d.mkdir(parents=True, exist_ok=True)
-        (d / "a.fasta").write_text(f">{case_id}_a\n{a}\n" if a else f">{case_id}_a\n\n")
-        (d / "b.fasta").write_text(f">{case_id}_b\n{b}\n" if b else f">{case_id}_b\n\n")
-        (d / "meta.json").write_text(
-            json.dumps(
-                {
-                    "case": case_id,
-                    "testing": why,
-                    "len_a": len(a),
-                    "len_b": len(b),
-                    "seed": SEED,
-                    "generator": "harness/make_corpus.py",
-                },
-                indent=2,
-            )
-            + "\n"
+        (d / "a.fasta").write_text(
+            f">{case_id}_a\n{a}\n" if a else f">{case_id}_a\n\n", newline="\n"
         )
+        (d / "b.fasta").write_text(
+            f">{case_id}_b\n{b}\n" if b else f">{case_id}_b\n\n", newline="\n"
+        )
+        meta: dict[str, object] = {
+            "case": case_id,
+            "testing": why,
+            "len_a": len(a),
+            "len_b": len(b),
+            "seed": SEED,
+            "generator": "harness/make_corpus.py",
+        }
+        meta.update(EXTRA_META.get(case_id, {}))
+        (d / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", newline="\n")
 
 
 def main() -> int:
