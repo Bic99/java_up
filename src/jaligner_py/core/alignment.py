@@ -10,7 +10,11 @@ from dataclasses import dataclass
 from jaligner_py.core.matrix import construct
 from jaligner_py.core.scoring import ScoringMatrix, to_float32
 from jaligner_py.core.traceback import traceback
-from jaligner_py.errors import EmptySequenceError
+from jaligner_py.errors import EmptySequenceError, SequenceTooLongError
+
+#: Maximum prepared residues per sequence (ADR 0012, Q-07). Within it none of the
+#: original's short / int / heap failures can occur.
+MAX_SEQUENCE_LENGTH = 5000
 
 
 @dataclass(frozen=True)
@@ -51,11 +55,20 @@ def align_sequences(
 
     Raises ``EmptySequenceError`` for an empty sequence (ADR 0006: the original
     returned ``-Infinity``) and ``UndefinedResiduePairError`` for a residue pair
-    the matrix does not define (ADR 0004).
+    the matrix does not define (ADR 0004), and ``SequenceTooLongError`` when
+    either sequence exceeds ``MAX_SEQUENCE_LENGTH`` (ADR 0012; checked before any
+    DP array is allocated).
     """
     for label, seq in (("A", seq_a), ("B", seq_b)):
         if not seq:
             raise EmptySequenceError(f"sequence {label} is empty")
+    for label, seq in (("A", seq_a), ("B", seq_b)):
+        if len(seq) > MAX_SEQUENCE_LENGTH:
+            raise SequenceTooLongError(
+                f"sequence {label} has {len(seq)} residues, over the maximum of "
+                f"{MAX_SEQUENCE_LENGTH} (sequence A: {len(seq_a)}, "
+                f"sequence B: {len(seq_b)}); see ADR 0012"
+            )
     o = to_float32(gap_open)
     e = to_float32(gap_extend)
     row_index, col_index, table = matrix.dense_table(seq_a, seq_b)

@@ -7,13 +7,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from jaligner_py.core.alignment import Alignment, align_sequences
+from jaligner_py.core.alignment import MAX_SEQUENCE_LENGTH, Alignment, align_sequences
 from jaligner_py.core.scoring import ScoringMatrix
 from jaligner_py.io.matrices import load_matrix
 from jaligner_py.io.residues import complete_matrix, validate_residues
 from jaligner_py.io.sequence import prepare, read_sequence
 
-__all__ = ["Alignment", "align", "align_files"]
+__all__ = ["MAX_SEQUENCE_LENGTH", "Alignment", "align", "align_files"]
 
 
 def _resolve(matrix: str | ScoringMatrix) -> ScoringMatrix:

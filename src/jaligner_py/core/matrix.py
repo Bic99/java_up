@@ -120,7 +120,10 @@ def construct(
     # what a zero-filled bytearray already holds.
     pointers = bytearray(m * n)
     # short[] sizesOf{Vertical,Horizontal}Gaps, initialised to 1.
-    # Java's short wraps above 32,767 (Q-07, still open); Python ints do not.
+    # Java's short wraps above 32,767; array("l") does not. ADR 0012 caps each
+    # sequence at 5,000 residues, so no gap can exceed 32,767 and m * n (at most
+    # about 25,000,000) cannot overflow: the storage choice is not a behavioural
+    # difference.
     vertical_sizes = array("l", [1]) * (m * n)
     horizontal_sizes = array("l", [1]) * (m * n)
 

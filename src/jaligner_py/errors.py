@@ -20,6 +20,10 @@ class EmptySequenceError(SequenceError, ValueError):
     """An empty or whitespace-only sequence (ADR 0006; legacy returned -Infinity)."""
 
 
+class SequenceTooLongError(SequenceError):
+    """A prepared sequence exceeds ``MAX_SEQUENCE_LENGTH`` (ADR 0012, Q-07)."""
+
+
 class UnknownResidueError(SequenceError):
     """A residue the loaded matrix cannot score (ADR 0007)."""
 
