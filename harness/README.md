@@ -18,7 +18,7 @@ agents editing it.
 |---|---|
 | `run_jaligner.sh` | Run the legacy jar on one case. **Verify its CLI first.** |
 | `run_emboss_water.sh` | Run EMBOSS `water` on one case |
-| `compare.py` | Three-way verdict for one case |
+| `compare.py` | Three-way verdict for one case (`--case-dir` enables the ADR 0009 matrix-row oracle) |
 | `crosscheck_sweep.sh` | Whole corpus × gap-penalty grid → `docs/cross-check-report.md` |
 
 ## Why EMBOSS
