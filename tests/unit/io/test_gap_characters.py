@@ -43,7 +43,7 @@ def test_a_matrix_that_defines_dash_is_honoured() -> None:
     assert result.score == 6.0
 
 
-def test_star_is_accepted_and_nonstandard_residues_score_132() -> None:
+def test_nonstandard_residues_xbzu_score_132_and_165() -> None:
     case = CORPUS / "nonstandard-residues"
     result = align_files(
         case / "a.fasta", case / "b.fasta", matrix="BLOSUM62", gap_open=10.0, gap_extend=0.5
@@ -53,3 +53,15 @@ def test_star_is_accepted_and_nonstandard_residues_score_132() -> None:
         case / "a.fasta", case / "b.fasta", matrix="BLOSUM50", gap_open=10.0, gap_extend=0.5
     )
     assert result.score == 165.0
+
+
+def test_star_is_scored_from_the_matrix_adr_0008_example() -> None:
+    """ADR 0008's own example; jar: SCORE=44.0, A1=ACD*FGHIK, A2=ACDEFGHIK.
+
+    If ``*`` scored 0.0 instead of BLOSUM62's -4 the total would be 48.0.
+    """
+    result = align(
+        "ACD*FGHIK", "ACDEFGHIKLMNPQRSTVWY", matrix="BLOSUM62", gap_open=10.0, gap_extend=0.5
+    )
+    assert result.score == 44.0
+    assert (result.aligned_a, result.aligned_b) == ("ACD*FGHIK", "ACDEFGHIK")
