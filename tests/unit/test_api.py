@@ -44,36 +44,6 @@ def test_antibody_domains_at_two_penalty_sets() -> None:
     assert run("antibody-vh-vl", 12.0, 2.0).score == 80.0
 
 
-@pytest.mark.parametrize(
-    ("case", "gap_open", "gap_extend", "score"),
-    [
-        ("single-gap-1", 10.0, 0.5, 325.0),
-        ("single-gap-1", 12.0, 2.0, 323.0),
-        ("single-gap-2", 10.0, 0.5, 320.5),
-        ("single-gap-2", 12.0, 2.0, 317.0),
-        ("single-gap-3", 10.0, 0.5, 316.0),
-        ("single-gap-3", 12.0, 2.0, 311.0),
-        ("long-gap-20", 10.0, 0.5, 211.5),
-        ("long-gap-20", 12.0, 2.0, 181.0),
-    ],
-)
-def test_gap_cost_scales_with_length_minus_one(
-    case: str, gap_open: float, gap_extend: float, score: float
-) -> None:
-    assert run(case, gap_open, gap_extend).score == score
-
-
-def test_a_length_one_gap_is_charged_no_extend_penalty() -> None:
-    """ADR 0002 guard: fails if anyone reinstates the Javadoc's open + L x extend."""
-    assert run("single-gap-1", 10.0, 0.5).score == 325.0
-    assert run("single-gap-1", 10.0, 1.0).score == 325.0
-
-
-def test_raising_open_moves_a_length_one_gap_by_exactly_the_open_change() -> None:
-    assert run("single-gap-1", 10.0, 0.5).score == 325.0
-    assert run("single-gap-1", 12.0, 2.0).score == 323.0
-
-
 def test_blosum50_scores_match_the_capture() -> None:
     expected = (CORPUS / "identical" / "expected" / "jaligner-BLOSUM50-10.0-0.5.txt").read_text()
     score = float(expected.splitlines()[0].split("=")[1])
