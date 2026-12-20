@@ -3,7 +3,7 @@
 Module: `jaligner.SmithWatermanGotoh`, `jaligner.util.SequenceParser`,
 `jaligner.matrix.MatrixLoader`
 Raised by: `ba-architect`
-Status: Q-01 to Q-04 **ruled and accepted** (ADRs 0002, 0006, 0007, 0008). Q-06 and Q-08 drafted (0003, 0001). Q-05 and Q-07 still open — both are questions for the bioinformaticians. Q-10 **ruled and accepted** (ADR 0009, Option 3).
+Status: Q-01 to Q-04 **ruled and accepted** (ADRs 0002, 0006, 0007, 0008). Q-06 and Q-08 drafted (0003, 0001). Q-05 still open — a question for the bioinformaticians. Q-07 **ruled and accepted** (ADR 0012: cap 5,000 residues; realistic workload 160). Q-10 **ruled and accepted** (ADR 0009, Option 3).
 
 Every finding below was obtained by reading the source at
 `github.com/ahmedmoustafa/JAligner` and by running the compiled classes. No
@@ -260,6 +260,8 @@ float equality alarming.
 
 ## Q-07 — Gap sizes are `short`; the matrices are `m x n` and indexed by `int`
 
+**Ruled 2026-12-20: Option 2. Realistic workload 160 residues; maximum 5,000 residues per sequence. See ADR 0012 (Accepted).**
+
 Three arrays of size `m x n` are allocated per alignment:
 
 ```java
@@ -454,7 +456,7 @@ behaviour only because it is the literal reading of ADR 0004; no test asserts it
 | Q-04 | **Yes** | parser |
 | Q-05 | No, but confirm with the bioinformaticians | parser |
 | Q-06 | No — ADR only | traceback |
-| Q-07 | Partly — what is the realistic max length? | limits |
+| Q-07 | **Yes** — ADR 0012 (Accepted: 5,000 cap, 160 workload) | JA-08 |
 | Q-08 | No — ADR only | — |
 | Q-09 | No — build recipe only | harness |
 | Q-10 | **Yes** — ADR 0009 (Accepted) | EMBOSS cross-check verdicts, not the port |
