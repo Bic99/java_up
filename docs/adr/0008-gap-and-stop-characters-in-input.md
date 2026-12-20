@@ -100,6 +100,13 @@ undefined character as zero, not to the character itself.
 deviation, referencing this ADR. `corpus/nonstandard-residues` already covers
 `*` and keeps its legacy reference value.
 
+> **Erratum (2026-12-20).** The sentence above, that `corpus/nonstandard-residues`
+> "already covers `*`", is false. That case contains X, B, Z and U and no `*`
+> (132.0 and 165.0 are scores for those). `*` is covered by `corpus/star-residue`
+> (`ACD*FGHIK` against `ACDEFGHIKLMNPQRSTVWY`, 44.0 at BLOSUM62 10.0/0.5), added
+> after review JA-05 rounds 1 and 2 (`docs/reviews/JA-05-review-1.md`,
+> `docs/reviews/JA-05-review-2.md`). The decision above is unchanged.
+
 ## Consequences
 
 **Makes easy:** a whole class of silent, plausible-looking wrong answers becomes

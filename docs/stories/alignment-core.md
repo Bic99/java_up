@@ -199,10 +199,13 @@ Scenario: a matrix that DOES define '-' is honoured
   And '-' is scored from that matrix
 
 Scenario: '*' is accepted, because BLOSUM62 defines it
-  Given the corpus case "nonstandard-residues"
+  Given the corpus case "star-residue"
+  # a = ACD*FGHIK, b = ACDEFGHIKLMNPQRSTVWY
   When I align with BLOSUM62, open 10.0, extend 0.5
-  Then the score is 132.0
+  Then the score is 44.0
   And no error is raised
+  # '*' scores -4 against E from the matrix. A silent 0.0 would give 48.0.
+  # The case "nonstandard-residues" (132.0) covers X, B, Z and U, not '*'.
 ```
 
 ---
