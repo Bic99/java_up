@@ -397,7 +397,9 @@ the 4.0 symptom would affect anyone who uses `water` directly.
 
 ---
 
-## Q-11 � `U` is whitelisted by the original but undefined in BLOSUM62/BLOSUM50
+## Q-11 — `U` is whitelisted by the original but undefined in BLOSUM62/BLOSUM50
+
+**Ruled 2026-12-20: Option 2 (score `U` as 0.0, as the original does). See ADR 0010 (Accepted).**
 
 **Severity: high for the golden master. Raised by the `dev` agent while porting
 JA-05/JA-06; both stories are held (not committed) until it is ruled on.**
@@ -456,6 +458,7 @@ behaviour only because it is the literal reading of ADR 0004; no test asserts it
 | Q-08 | No — ADR only | — |
 | Q-09 | No — build recipe only | harness |
 | Q-10 | **Yes** — ADR 0009 (Accepted) | EMBOSS cross-check verdicts, not the port |
+| Q-11 | **Yes** — ADR 0010 (Accepted, Option 2) | JA-05, JA-06 |
 
 Four rulings. Roughly an hour of your time, and Q-01 is the one that matters.
 Q-10 (raised 2026-12-20) adds a fifth, about the cross-check rather than the port.
