@@ -15,9 +15,21 @@ from collections.abc import Sequence
 from jaligner_py import prepared_matrix
 from jaligner_py.core.alignment import align_sequences
 from jaligner_py.errors import JAlignerError
+from jaligner_py.io.javafloat import parse_float32
 from jaligner_py.io.matrices import load_matrix
 from jaligner_py.io.report import pair_format, summary
 from jaligner_py.io.sequence import read_sequence
+
+
+def _penalty(text: str) -> float:
+    """Parse a gap penalty like ``Float.parseFloat`` (one rounding to float32).
+
+    Ported from ``AlignCommandLine.main()``'s ``Float.parseFloat(args[3])``.
+    """
+    try:
+        return parse_float32(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -35,8 +47,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("sequence1", help="file name of sequence #1")
     parser.add_argument("sequence2", help="file name of sequence #2")
     parser.add_argument("matrix", help="bundled scoring matrix id or matrix file path")
-    parser.add_argument("open", type=float, help="open gap penalty")
-    parser.add_argument("extend", type=float, help="extend gap penalty")
+    parser.add_argument("open", type=_penalty, help="open gap penalty")
+    parser.add_argument("extend", type=_penalty, help="extend gap penalty")
     parser.add_argument("--json", action="store_true", help="machine-readable output")
     args = parser.parse_args(argv)
 

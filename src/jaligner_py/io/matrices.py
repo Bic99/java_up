@@ -13,9 +13,9 @@ Tolerances of the original, preserved deliberately (ADR 0004):
 * a row may carry more tokens than the header has columns (extras are ignored);
 * matrices may be asymmetric: ``scores[a][b]`` and ``scores[b][a]`` are stored
   independently;
-* numbers are read like ``Float.parseFloat``: surrounding blanks, an optional
-  ``f``/``F``/``d``/``D`` suffix, ``NaN`` and ``Infinity`` are accepted. Hex
-  floats are not supported (never used by a bundled matrix).
+* numbers are read like ``Float.parseFloat`` (``jaligner_py.io.javafloat``): one
+  rounding to float32, an optional ``f``/``F``/``d``/``D`` suffix, ``NaN``,
+  ``Infinity`` and hexadecimal floats (``0x1p3``) are accepted.
 
 Failures that the original reports as ``MatrixLoaderException`` (a blank line
 inside the data, a row with too few numbers, an unreadable file) raise
@@ -30,12 +30,12 @@ import re
 from importlib import resources
 from pathlib import Path
 
-from jaligner_py.core.scoring import ScoringMatrix, to_float32
+from jaligner_py.core.scoring import ScoringMatrix
 from jaligner_py.errors import MatrixError
+from jaligner_py.io.javafloat import parse_float32
 
 _DELIMS = " \t\r\n\f"
 _LINE_BREAK = re.compile(r"\r\n|\r|\n")
-_JAVA_FLOAT = re.compile(r"^[+-]?(?:NaN|Infinity|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[fFdD]?)$")
 
 
 def _tokens(line: str) -> list[str]:
@@ -44,15 +44,11 @@ def _tokens(line: str) -> list[str]:
 
 
 def _parse_float(token: str) -> float:
-    """Ported from ``Float.parseFloat`` for the forms a matrix file can hold."""
-    if not _JAVA_FLOAT.match(token):
-        raise MatrixError(f"invalid score {token!r}")
-    body = token[:-1] if token[-1] in "fFdD" else token
-    if body.lstrip("+-") == "NaN":
-        return float("nan")
-    if body.lstrip("+-") == "Infinity":
-        return float("-inf") if body.startswith("-") else float("inf")
-    return to_float32(float(body))
+    """Ported from ``Float.parseFloat``; see ``jaligner_py.io.javafloat``."""
+    try:
+        return parse_float32(token)
+    except ValueError:
+        raise MatrixError(f"invalid score {token!r}") from None
 
 
 def parse_matrix(name: str, text: str) -> ScoringMatrix:
