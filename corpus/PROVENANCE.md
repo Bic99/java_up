@@ -23,3 +23,9 @@ finding to escalate, not a number to correct. Regenerate with
 
 `LEGACY_FAILED=1` in a captured file means the jar threw; the exception text
 follows. That is the captured behaviour for that input, not a capture error.
+
+`residue-j-o` (ADR 0007): **no legacy reference.** The original's `SequenceParser` rejects `J` and `O`,
+so there is no jar score, no `expected/` directory and no EMBOSS comparison; `meta.json` carries
+`no_legacy_reference`. `tests/golden` checks the port's specified behaviour instead: both bundled
+matrices lack J/O, so it must raise `UnknownResidueError`. The "matrix that defines J/O accepts them"
+half of ADR 0007 is a unit test (needs a custom matrix), not a corpus case.
