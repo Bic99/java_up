@@ -12,12 +12,15 @@ Format: see `.claude/agents/ba-architect.md`.
 | [0006](0006-error-model-for-degenerate-input.md) | Error model for degenerate input | **Accepted** | Q-02 | Yes, one declared deviation |
 | [0007](0007-residue-alphabet.md) | Residue alphabet — J and O | **Accepted** | Q-03 | No |
 | [0008](0008-gap-and-stop-characters-in-input.md) | Gap and stop characters in input | **Accepted** | Q-04 | Yes, one declared deviation |
+| [0009](0009-emboss-length-1-alignment-witness-defect.md) | EMBOSS water misreports length-1 alignments (witness defect) | **Accepted** | Q-10 | No on the port; changes cross-check verdicts only. Not a deviation |
 
 The full set of six required by `CLAUDE.md` is now drafted, plus 0007 and 0008
 which arose from the register.
 
-**All eight are Accepted as of 2026-12-20.** Sprint 2 may build against the
-whole set. Any further decision needs a new ADR; none of these may be changed
+**All nine are Accepted as of 2026-12-20.** Sprint 2 may build against
+the whole set. 0009 (Option 3)
+concerns the EMBOSS cross-check, not the port, and is deliberately absent from
+the deviations table below. Any further decision needs a new ADR; none of these may be changed
 in passing by an implementing agent.
 
 ## Declared deviations from the original

@@ -3,7 +3,7 @@
 Module: `jaligner.SmithWatermanGotoh`, `jaligner.util.SequenceParser`,
 `jaligner.matrix.MatrixLoader`
 Raised by: `ba-architect`
-Status: Q-01 to Q-04 **ruled and accepted** (ADRs 0002, 0006, 0007, 0008). Q-06 and Q-08 drafted (0003, 0001). Q-05 and Q-07 still open — both are questions for the bioinformaticians.
+Status: Q-01 to Q-04 **ruled and accepted** (ADRs 0002, 0006, 0007, 0008). Q-06 and Q-08 drafted (0003, 0001). Q-05 and Q-07 still open — both are questions for the bioinformaticians. Q-10 **ruled and accepted** (ADR 0009, Option 3).
 
 Every finding below was obtained by reading the source at
 `github.com/ahmedmoustafa/JAligner` and by running the compiled classes. No
@@ -347,6 +347,56 @@ any slide about technical debt.
 
 ---
 
+## Q-10 — EMBOSS `water` misreports the score of length-1 alignments
+
+**Severity: medium. The witness is wrong, not the original, but one of its two
+symptoms is a plausible-looking number.**
+
+Raised by the EMBOSS cross-check (`./harness/crosscheck_sweep.sh`,
+`docs/cross-check-report.md`). On `corpus/single-residue` (`a` = `M`, `b` = 60
+residues containing `M`), JAligner reports `SCORE=5.0` (BLOSUM62, all three gap
+settings) and `7.0` (BLOSUM50), alignment `M`/`M`. Those are the `M:M` entries in
+`legacy/src/jaligner/matrix/matrices/BLOSUM62` and `BLOSUM50`, and they are the
+correct Smith-Waterman optimum. EMBOSS water 6.6.0.0 prints the same alignment
+but scores it:
+
+```
+# Score: -340282346638528859811704183484516925440.0     (= -FLT_MAX)
+```
+
+Twelve probes (full table and reproduce script in ADR 0009) put the boundary on
+the **length of the reported alignment**, not the length of the input:
+
+- either input of length 1 → −FLT_MAX, whatever the residue or orientation
+- `MC` against the 60-residue `b` → EMBOSS prints `M`/`M` but scores it
+  **4.0**, against JAligner's 5.0. This is a finite, plausible, wrong number. At
+  extend 1.0 the delta equals the extend penalty and looks like the gap-convention
+  signature (Q-01).
+- `CM`, `MV`, `TMV`, `MVC` → agree.
+
+This is **not** a deviation of the port from the original. The port reproduces
+JAligner and JAligner is right.
+
+### Options
+
+1. Treat JAligner as correct. `compare.py` classifies matching rows as a
+   documented witness defect.
+2. Exclude inputs below some length from the EMBOSS cross-check. This does not
+   work: the 4.0 case uses 2- and 60-residue inputs.
+3. Option 1, plus a substitute witness for those rows (Biopython, already a
+   test-only witness under ADR 0005, or the matrix-row oracle). This is still
+   unverified, because Biopython is not installed here.
+4. Leave the rows as a permanent `IMPLEMENTATIONS_DIVERGE`.
+
+### Recommendation
+
+**Option 3**, keyed on alignment length 1, so that no cross-check row rests on
+jar-versus-port agreement alone. See **ADR 0009 (Accepted, Option 3)**. Separately, ask
+the bioinformaticians whether length-1 optima ever occur in real inputs, since
+the 4.0 symptom would affect anyone who uses `water` directly.
+
+---
+
 ## Summary for the Product Owner
 
 | ID | Needs your ruling | Blocks |
@@ -360,5 +410,7 @@ any slide about technical debt.
 | Q-07 | Partly — what is the realistic max length? | limits |
 | Q-08 | No — ADR only | — |
 | Q-09 | No — build recipe only | harness |
+| Q-10 | **Yes** — ADR 0009 (Accepted) | EMBOSS cross-check verdicts, not the port |
 
 Four rulings. Roughly an hour of your time, and Q-01 is the one that matters.
+Q-10 (raised 2026-12-20) adds a fifth, about the cross-check rather than the port.
