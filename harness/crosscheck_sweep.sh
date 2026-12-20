@@ -66,7 +66,8 @@ for case_dir in "$CORPUS"/*/; do
       --case "$case_id" --params "$matrix/$gapopen/$gapextend" \
       --jaligner "$work/jaligner-$tag.txt" \
       --port     "$work/port-$tag.json" \
-      --emboss   "$work/emboss-$tag.water" >> "$REPORT" || fail=1
+      --emboss   "$work/emboss-$tag.water" \
+      --case-dir "$case_dir" >> "$REPORT" || fail=1
   done
 done
 
@@ -74,7 +75,7 @@ done
   echo
   echo "## Summary"
   echo
-  for v in AGREE PORT_DIVERGES IMPLEMENTATIONS_DIVERGE INCOMPLETE; do
+  for v in AGREE PORT_DIVERGES IMPLEMENTATIONS_DIVERGE WITNESS_DEFECT_DOCUMENTED INCOMPLETE; do
     printf -- "- %s: %s\n" "$v" "$(grep -c "| $v |" "$REPORT" || true)"
   done
 } >> "$REPORT"

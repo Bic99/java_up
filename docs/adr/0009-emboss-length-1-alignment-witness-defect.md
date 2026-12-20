@@ -190,6 +190,15 @@ in the report rests on jar-versus-port agreement alone.
 If Biopython cannot be installed or also fails, fall back to Option 1 with the
 matrix-row oracle as the second check, and record that in this ADR.
 
+**Substitute witness: the matrix-row oracle** (Product Owner, 2026-12-20).
+Biopython (allowed by ADR 0005 as a test-only witness) is not used here. For a
+row with the defect signature, the oracle score is the largest substitution
+score over every residue pair (x from a, y from b), read from the legacy
+matrix file in `legacy/src/jaligner/matrix/matrices/`. A one-residue local
+alignment can score no more than the best single pair, and the best single
+pair is itself a valid local alignment, so when the optimum has length 1 its
+score must equal that maximum. JAligner (and the port) must match it.
+
 ## Consequences
 
 **Port:** no change. Story JA-04's scenario "a single residue is NOT
@@ -197,9 +206,9 @@ degenerate" (score 5.0) stands, and the golden master is untouched.
 
 **Harness changes this implies.** These are described here and not made: the
 harness is outside this ADR's remit, and the change to `compare.py` is follow-up
-work for the qa-goldenmaster agent now that the ruling is made. Adding Biopython
-is a new dependency and needs its own ADR under 0005; the matrix-row oracle needs
-none.
+work for the qa-goldenmaster agent now that the ruling is made. ADR 0005 already
+allows Biopython as a test-only witness; the Product Owner chose the matrix-row
+oracle instead (see Decision).
 
 - A new verdict, e.g. `WITNESS_DEFECT_DOCUMENTED`, documented in the module
   docstring alongside the existing four.

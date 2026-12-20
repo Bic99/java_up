@@ -1,6 +1,6 @@
 # Cross-check report
 
-Generated: 2026-12-20T10:20:49Z
+Generated: 2026-12-20T11:50:03Z
 
 Three-way score comparison. Agreement between the port and the Java
 original alone is not acceptance — EMBOSS water is the independent
@@ -78,4 +78,5 @@ witness. See harness/compare.py for verdict definitions.
 - AGREE: 0
 - PORT_DIVERGES: 0
 - IMPLEMENTATIONS_DIVERGE: 0
+- WITNESS_DEFECT_DOCUMENTED: 0
 - INCOMPLETE: 64
