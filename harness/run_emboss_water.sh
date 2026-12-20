@@ -16,9 +16,11 @@ command -v water >/dev/null 2>&1 || {
   exit 127
 }
 
+# -sprotein1/-sprotein2 force protein mode. Without them EMBOSS guesses the
+# type from the residues, and a short sequence such as "M" is read as nucleic.
 water \
-  -asequence "${CASE_DIR}/a.fasta" \
-  -bsequence "${CASE_DIR}/b.fasta" \
+  -asequence "${CASE_DIR}/a.fasta" -sprotein1 \
+  -bsequence "${CASE_DIR}/b.fasta" -sprotein2 \
   -datafile  "${MATRIX}" \
   -gapopen   "${GAPOPEN}" \
   -gapextend "${GAPEXTEND}" \
