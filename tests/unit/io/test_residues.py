@@ -8,6 +8,7 @@ import pytest
 
 from jaligner_py import align, align_files
 from jaligner_py.errors import UnknownResidueError
+from jaligner_py.io.matrices import parse_matrix
 from jaligner_py.io.sequence import parse_sequence_text
 
 CORPUS = Path(__file__).resolve().parents[3] / "corpus"
@@ -29,12 +30,34 @@ def test_whitespace_and_line_breaks_are_stripped() -> None:
     assert parsed.name == "x"
 
 
-@pytest.mark.parametrize("residue", ["X", "B", "Z", "U", "*"])
-def test_whitelisted_residues_are_accepted(residue: str) -> None:
-    result = align(
-        "A" + residue + "C", "A" + residue + "C", matrix="BLOSUM62", gap_open=10.0, gap_extend=0.5
+@pytest.mark.parametrize(
+    ("residue", "score"),
+    [("X", 12.0), ("*", 14.0), ("B", 17.0), ("Z", 17.0)],
+)
+def test_whitelisted_residues_are_scored_from_the_matrix(residue: str, score: float) -> None:
+    """Exact jar values (BLOSUM62, 10/0.5), e.g. AXC/AXC = 4 - 1 + 9 = 12.0.
+
+    A silent 0.0 default would give 13.0 for X and 13.0 for '*' (4 + 0 + 9).
+    """
+    seq = "A" + residue + "C"
+    result = align(seq, seq, matrix="BLOSUM62", gap_open=10.0, gap_extend=0.5)
+    assert result.score == score
+    assert (result.aligned_a, result.aligned_b) == (seq, seq)
+
+
+def test_a_matrix_defining_j_and_o_accepts_them_and_scores_from_it() -> None:
+    """ADR 0007: acceptance half. There is NO jar reference: the jar rejects J and O.
+
+    The expected value is derived from the matrix written here, not captured:
+    A:A 4, J:J 6, O:O 7, so AJOA against itself scores 4 + 6 + 7 + 4 = 21.0.
+    """
+    matrix = parse_matrix(
+        "JO",
+        "A J O\nA 4 -1 -2\nJ -1 6 -3\nO -2 -3 7\n",
     )
-    assert result.score > 0
+    result = align("AJOA", "AJOA", matrix=matrix, gap_open=10.0, gap_extend=0.5)
+    assert result.score == 21.0
+    assert (result.aligned_a, result.aligned_b) == ("AJOA", "AJOA")
 
 
 @pytest.mark.parametrize("residue", ["J", "O"])
