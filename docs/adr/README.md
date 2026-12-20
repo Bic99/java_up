@@ -14,11 +14,12 @@ Format: see `.claude/agents/ba-architect.md`.
 | [0008](0008-gap-and-stop-characters-in-input.md) | Gap and stop characters in input | **Accepted** | Q-04 | Yes, one declared deviation |
 | [0009](0009-emboss-length-1-alignment-witness-defect.md) | EMBOSS water misreports length-1 alignments (witness defect) | **Accepted** | Q-10 | No on the port; changes cross-check verdicts only. Not a deviation |
 | [0010](0010-whitelisted-residue-absent-from-matrix.md) | Whitelisted residue absent from the matrix scores 0.0 (`U`) | **Accepted** | Q-11 | No against the original; amends 0004 and 0007 |
+| [0011](0011-core-dependencies-and-align-matrix-loading.md) | `core/` may import `errors.py`; `align()` may load its matrix | **Accepted** | review JA-01 r1 | No; amends 0001 |
 
 The full set of six required by `CLAUDE.md` is now drafted, plus 0007 and 0008
 which arose from the register.
 
-**All ten are Accepted as of 2026-12-20.** Sprint 2 may build against
+**All eleven are Accepted as of 2026-12-20.** Sprint 2 may build against
 the whole set. 0009 (Option 3)
 concerns the EMBOSS cross-check, not the port, and is deliberately absent from
 the deviations table below. Any further decision needs a new ADR; none of these may be changed

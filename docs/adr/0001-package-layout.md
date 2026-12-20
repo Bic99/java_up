@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Accepted: 2026-12-20
-Status: **Accepted**
+Status: **Accepted** (amended by [0011](0011-core-dependencies-and-align-matrix-loading.md))
 Deciders: Product Owner (Terry) | ba-architect agent
 Resolves: Q-08
 
