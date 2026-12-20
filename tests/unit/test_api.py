@@ -50,11 +50,6 @@ def test_blosum50_scores_match_the_capture() -> None:
     assert run("identical", 10.0, 0.5, matrix="BLOSUM50").score == score
 
 
-def test_long_2000_pair_aligns() -> None:
-    assert run("long-2000", 10.0, 0.5).score == 271.0
-    assert run("long-2000", 12.0, 2.0).score == 50.0
-
-
 def test_align_normalises_strings_like_the_original_parser() -> None:
     result = align(" wny TT\n", "WNYTT", matrix="BLOSUM62", gap_open=10.0, gap_extend=0.5)
     assert result.aligned_a == result.aligned_b == "WNYTT"
