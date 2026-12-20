@@ -59,6 +59,10 @@ class DPMatrices:
 
     ``pointers``, ``vertical_gap_sizes`` and ``horizontal_gap_sizes`` are flat
     ``m * n`` arrays indexed ``i * n + j`` like the Java ``byte[]``/``short[]``.
+
+    Ported from the locals ``pointers``, ``sizesOfVerticalGaps``,
+    ``sizesOfHorizontalGaps`` and ``cell`` that ``SmithWatermanGotoh.construct()``
+    fills and hands to ``traceback()``.
     """
 
     n: int

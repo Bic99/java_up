@@ -1,9 +1,9 @@
-"""ADR 0001 guard: ``jaligner_py.core`` must not reach for ``io``/``cli``/the filesystem.
+"""Static extras for the core layering rule (ADR 0001, amended by ADR 0011).
 
-The ADR suggests poisoning ``jaligner_py.io`` in ``sys.modules`` and importing
-``core``. That cannot work here: importing any ``jaligner_py.core.*`` first runs
-the package ``__init__``, which is the public API and imports ``io``. The same
-rule is enforced statically instead, over the actual import statements.
+The runtime guard ADR 0001 requires lives in ``test_import_guard.py``; this AST
+check is only an additional, weaker signal. It does not see ``from jaligner_py
+import io`` or relative imports, which is exactly why it is not the guard. It
+also forbids filesystem modules in ``core/``.
 """
 
 from __future__ import annotations

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -94,5 +95,7 @@ def test_cli_reports_the_error_and_exits_nonzero(capsys: pytest.CaptureFixture[s
     code = main(["--json", str(case / "a.fasta"), str(case / "b.fasta"), "BLOSUM62", "10.0", "0.5"])
     captured = capsys.readouterr()
     assert code == 1
-    assert captured.out == ""
-    assert "sequence A is empty" in captured.err
+    assert captured.err == ""
+    payload = json.loads(captured.out)  # --json error contract (JA-01)
+    assert payload["error"] == "EmptySequenceError"
+    assert "sequence A is empty" in payload["message"]

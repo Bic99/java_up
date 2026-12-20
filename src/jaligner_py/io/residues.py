@@ -24,7 +24,12 @@ LEGACY_WHITELIST = frozenset("ABCDEFGHIKLMNPQRSTUVWYZX*")
 
 
 def validate_residues(seq: str, matrix: ScoringMatrix, label: str) -> None:
-    """Raise for any residue of ``seq`` the port must not score."""
+    """Raise for any residue of ``seq`` the port must not score.
+
+    Ported from the character whitelist in ``SequenceParser.prepare()``, as
+    amended by ADR 0007 (J/O), ADR 0008 (``-``) and ADR 0010 (whitelisted
+    residues absent from the matrix).
+    """
     for position, residue in enumerate(seq, start=1):
         if matrix.defines(residue):
             continue

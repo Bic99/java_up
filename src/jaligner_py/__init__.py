@@ -35,13 +35,17 @@ def align(
     gap_open: float,
     gap_extend: float,
 ) -> Alignment:
-    """Align two sequence strings. Pure: touches no file except a named matrix.
+    """Align two sequence strings.
 
-    Ported from ``SmithWatermanGotoh.align()``. Input is normalised like the
-    original's ``SequenceParser.prepare()``: trimmed, upper-cased, whitespace
-    removed. ``matrix`` is a bundled matrix name, a matrix file path, or an
-    already loaded ``ScoringMatrix``. There are no default penalties, as in the
-    original's command line.
+    Ported from ``SmithWatermanGotoh.align()``. Contract per ADR 0001 as
+    amended by ADR 0011: the sequences are always strings and are never read
+    from a file (that is ``align_files()``). ``matrix`` is an already loaded
+    ``ScoringMatrix``, a bundled matrix name, or a matrix file path; reading
+    that one matrix is the only filesystem access ``align()`` may make, and it
+    happens here in the package ``__init__`` (via ``io``), never in ``core/``.
+    Input is normalised like the original's ``SequenceParser.prepare()``:
+    trimmed, upper-cased, whitespace removed. There are no default penalties,
+    as in the original's command line.
     """
     a, b = prepare(seq_a), prepare(seq_b)
     m = _resolve(matrix)

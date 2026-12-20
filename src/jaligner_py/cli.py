@@ -21,7 +21,13 @@ from jaligner_py.io.sequence import read_sequence
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    """Run the command line; returns the process exit status."""
+    """Run the command line; returns the process exit status.
+
+    Ported from ``AlignCommandLine.main()`` (parse arguments, load matrix,
+    align, print). With ``--json`` a ``JAlignerError`` is reported as a single
+    JSON object ``{"error": <class name>, "message": <str(exc)>}`` on stdout
+    with exit status 1; without it the message goes to stderr.
+    """
     parser = argparse.ArgumentParser(
         prog="python -m jaligner_py",
         description="Smith-Waterman-Gotoh local alignment (port of JAligner).",
@@ -45,7 +51,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.open,
             args.extend,
         )
-    except (JAlignerError, OSError) as exc:
+    except JAlignerError as exc:
+        if args.json:
+            print(json.dumps({"error": type(exc).__name__, "message": str(exc)}))
+        else:
+            print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except OSError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
 
