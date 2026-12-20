@@ -397,6 +397,51 @@ the 4.0 symptom would affect anyone who uses `water` directly.
 
 ---
 
+## Q-11 — `U` is whitelisted by the original but undefined in BLOSUM62/BLOSUM50
+
+**Severity: high for the golden master. Raised by the `dev` agent while porting
+JA-05/JA-06; both stories are held (not committed) until it is ruled on.**
+
+The stories and ADRs contradict each other, and the port cannot satisfy both:
+
+- **JA-06** (outline) says `U` is "accepted, scored from the matrix", and **JA-05**
+  says `corpus/nonstandard-residues` scores 132.0 with no error.
+- **ADR 0004** says a residue pair the matrix does not define raises
+  `UndefinedResiduePairError`; **ADR 0007** says a residue is accepted only when
+  the matrix defines a row and column for it; ADR 0009 / README list only two
+  declared deviations (`empty-a`, `gapped-input`).
+- **The facts.** `BLOSUM62` and `BLOSUM50` have no `U` row or column
+  (header `A R N D C Q E G H I L K M F P S T W Y V B Z X *`). Of all bundled
+  matrices only `EDNAFULL` defines `U`. The original's `SequenceParser`
+  whitelist admits `U`, and `float[127][127]` scores `U` against anything as
+  `0.0`. The captured 132.0 for `nonstandard-residues` (`MXBZUAWNYTT...`
+  against itself) therefore contains `U:U = 0.0`, an accident of array
+  initialisation, which is exactly the defect class ADR 0004 and 0008 remove
+  for `-`.
+
+Measured on the port built to ADRs 0004/0007: all 52 other captured cases
+(scores, identity, gaps, length, both aligned strings) match the jar exactly;
+the four `nonstandard-residues` captures (BLOSUM62 x3, BLOSUM50) raise
+`UndefinedResiduePairError ('A', 'U')`.
+
+### Options
+
+1. **Follow the ADRs.** `U` raises under BLOSUM62/50. `nonstandard-residues`
+   becomes a **third declared deviation** (ADR 0008 says a third should prompt
+   a conversation about whether this is still a port). JA-05/JA-06 Gherkin and
+   the corpus `meta.json` must be amended (QA-owned).
+2. **Follow the original for `U`.** Amend ADR 0004/0007: a residue in the
+   legacy whitelist but absent from the matrix scores `0.0`. Keeps the golden
+   master and the Gherkin, but re-creates the silent-zero defect for `U`
+   (a `U` scores neutrally against every residue) while `-` and `J`/`O` raise.
+3. **Something else the Product Owner prefers** (for example: accept `U` only
+   as `U:U` self-match, or reject it with an error that names the matrix).
+
+The `dev` agent has not chosen. The code currently implements Option 1's
+behaviour only because it is the literal reading of ADR 0004; no test asserts it.
+
+---
+
 ## Summary for the Product Owner
 
 | ID | Needs your ruling | Blocks |
