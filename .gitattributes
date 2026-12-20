@@ -1,0 +1,6 @@
+# Keep LF in the working tree on every platform. With core.autocrlf=true a
+# Windows checkout would otherwise turn shell scripts into CRLF (which bash
+# cannot run) and make the golden master differ byte-for-byte from captures.
+*.sh                    text eol=lf
+*.py                    text eol=lf
+corpus/**               text eol=lf

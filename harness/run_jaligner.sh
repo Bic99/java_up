@@ -36,5 +36,9 @@ else
   rm -f "$OUTFILE.err"
 fi
 
+# The JVM writes CRLF on Windows. The golden master is stored with LF, so
+# normalise here or every capture differs byte-for-byte on Windows.
+tr -d '\r' < "$OUTFILE" > "$OUTFILE.tmp" && mv "$OUTFILE.tmp" "$OUTFILE"
+
 [ -f build/legacy-commit.txt ] && cp build/legacy-commit.txt "${OUTFILE}.commit"
 echo "wrote ${OUTFILE}"

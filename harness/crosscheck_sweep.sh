@@ -5,11 +5,16 @@
 # Usage:  ./harness/crosscheck_sweep.sh   (run from the repo root)
 set -uo pipefail
 
-# Windows (Git Bash) usually has 'python', not 'python3'.
-if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+# Windows (Git Bash) usually has 'python', not 'python3'. 'python3' may exist
+# only as the Microsoft Store stub, which is on PATH but fails when run -- so
+# test that it actually runs rather than only that it exists.
+if python3 -c '' >/dev/null 2>&1; then PY=python3; else PY=python; fi
 
 REPORT="docs/cross-check-report.md"
 CORPUS="corpus"
+# Sweep outputs are scratch. They must never land in corpus/*/expected/, which
+# holds the committed golden master and nothing else.
+WORK_ROOT="build/crosscheck"
 PORT_CMD="${PORT_CMD:-$PY -m jaligner_py --json}"
 
 # Gap penalty grid. Single-gap cases at several extend penalties are what
@@ -45,7 +50,7 @@ for case_dir in "$CORPUS"/*/; do
   for params in "${PARAM_SETS[@]}"; do
     read -r matrix gapopen gapextend <<< "$params"
     tag="${matrix}-${gapopen}-${gapextend}"
-    work="${case_dir}expected"
+    work="${WORK_ROOT}/${case_id}"
     mkdir -p "$work"
 
     ./harness/run_jaligner.sh "$case_dir" "$matrix" "$gapopen" "$gapextend" \
