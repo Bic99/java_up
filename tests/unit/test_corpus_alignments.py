@@ -15,9 +15,6 @@ from jaligner_py import align_files
 
 CORPUS = Path(__file__).resolve().parents[2] / "corpus"
 DECLARED_DEVIATIONS = {"empty-a", "gapped-input"}
-# Q-11: ADR 0004/0007 vs the original's whitelisted-but-undefined 'U'. Strict
-# xfail: when the PO rules on Q-11 this must be revisited, not silently pass.
-HELD_FOR_Q11 = {"nonstandard-residues"}
 
 
 def _parse(text: str) -> dict[str, str]:
@@ -31,11 +28,6 @@ def _cases() -> list[pytest.ParameterSet]:
             continue
         for captured in sorted((case_dir / "expected").glob("jaligner-*.txt")):
             matrix, gap_open, gap_extend = captured.stem.split("-", 1)[1].rsplit("-", 2)
-            marks = (
-                [pytest.mark.xfail(strict=True, reason="Q-11: U undefined in BLOSUM matrices")]
-                if case_dir.name in HELD_FOR_Q11
-                else []
-            )
             out.append(
                 pytest.param(
                     case_dir,
@@ -44,7 +36,6 @@ def _cases() -> list[pytest.ParameterSet]:
                     float(gap_extend),
                     captured,
                     id=f"{case_dir.name}[{matrix}/{gap_open}/{gap_extend}]",
-                    marks=marks,
                 )
             )
     return out

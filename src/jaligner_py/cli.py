@@ -12,6 +12,7 @@ import json
 import sys
 from collections.abc import Sequence
 
+from jaligner_py import prepared_matrix
 from jaligner_py.core.alignment import align_sequences
 from jaligner_py.errors import JAlignerError
 from jaligner_py.io.matrices import load_matrix
@@ -37,7 +38,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         s1 = read_sequence(args.sequence1, "A")
         s2 = read_sequence(args.sequence2, "B")
         matrix = load_matrix(args.matrix)
-        alignment = align_sequences(s1.residues, s2.residues, matrix, args.open, args.extend)
+        alignment = align_sequences(
+            s1.residues,
+            s2.residues,
+            prepared_matrix(s1.residues, s2.residues, matrix),
+            args.open,
+            args.extend,
+        )
     except (JAlignerError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
