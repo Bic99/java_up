@@ -2,9 +2,19 @@
 
 ``choose_direction`` cases are constructed ties. The end-to-end cases were
 captured by running the legacy jar (``jaligner.jar`` classes, via a
-``SequenceParser.parse(String)`` / ``SmithWatermanGotoh.align`` driver) on
-inputs that produce ties; the Gherkin's "captured corpus strings" scenario is
-covered for the whole corpus by ``tests/unit/test_corpus_alignments.py``.
+``SequenceParser.parse(String)`` / ``SmithWatermanGotoh.align`` driver).
+
+Which ties each end-to-end case visits (recomputed with an instrumented copy of
+the recurrence, ``build/review/ties.py``, on the cells the traceback walks):
+
+* ``test_up_left_ties_match_the_jar``: every case visits an UP=LEFT tie, the
+  only evidence against the original for "UP beats LEFT". The WACAWA case
+  visits nothing else;
+* the first parametrised group below mostly visits NO tie (only
+  ``ACDEACDE``/``ACDDEACDE`` meets a DIAGONAL=LEFT tie). They pin the
+  precedence-independent path, not tie-breaking;
+* DIAGONAL=UP ties on the traceback path are covered by the corpus
+  (``tests/unit/test_corpus_alignments.py``: antibody-vh-vl, single-gap-2).
 """
 
 from __future__ import annotations
@@ -72,7 +82,7 @@ def test_zero_diagonal_terminates_the_alignment_end_to_end() -> None:
         ("AAGAA", "AAAA", "IDENTITY", 1.0, 0.0, 3.0, 4, 1, "AAGAA", "AA-AA"),
     ],
 )
-def test_tied_alignments_match_the_jar(
+def test_alignments_match_the_jar(
     a: str,
     b: str,
     matrix: str,
@@ -85,6 +95,28 @@ def test_tied_alignments_match_the_jar(
     a2: str,
 ) -> None:
     result = align(a, b, matrix=matrix, gap_open=gap_open, gap_extend=gap_extend)
+    assert result.score == score
+    assert result.identity == identity
+    assert result.gaps == gaps
+    assert (result.aligned_a, result.aligned_b) == (a1, a2)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "score", "identity", "gaps", "a1", "a2"),
+    [
+        ("WWAWCWC", "WCCW", 29.0, 3, 1, "WAWCW", "WC-CW"),  # UP=LEFT and DIAGONAL=LEFT
+        ("WACAWA", "CWCACWC", 31.0, 4, 2, "W-ACAW", "WCAC-W"),  # UP=LEFT only
+        ("AACCW", "WCCAACW", 26.0, 4, 1, "AACCW", "AA-CW"),  # UP=LEFT and DIAGONAL=UP
+    ],
+)
+def test_up_left_ties_match_the_jar(
+    a: str, b: str, score: float, identity: int, gaps: int, a1: str, a2: str
+) -> None:
+    """The traceback of each case visits an UP=LEFT tie; values captured from the jar.
+
+    BLOSUM62, open 2.0, extend 1.0.
+    """
+    result = align(a, b, matrix="BLOSUM62", gap_open=2.0, gap_extend=1.0)
     assert result.score == score
     assert result.identity == identity
     assert result.gaps == gaps
