@@ -4,3 +4,7 @@
 *.sh                    text eol=lf
 *.py                    text eol=lf
 corpus/**               text eol=lf
+
+# Bundled scoring matrices are copied verbatim from the legacy source (JA-07, ADR 0004).
+# Keep their CRLF line endings: byte-identity with the original is the requirement.
+src/jaligner_py/matrices/* -text
