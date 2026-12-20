@@ -1,6 +1,6 @@
 # Cross-check report
 
-Generated: 2026-12-20T12:17:42Z
+Generated: 2026-12-20T17:45:35Z
 
 Three-way score comparison. Agreement between the port and the Java
 original alone is not acceptance — EMBOSS water is the independent
@@ -16,14 +16,14 @@ witness. See harness/compare.py for verdict definitions.
 | antibody-vh-vl | BLOSUM62/10.0/1.0 | 95 | 95 | 95 | AGREE |
 | antibody-vh-vl | BLOSUM62/12.0/2.0 | 80 | 80 | 80 | AGREE |
 | antibody-vh-vl | BLOSUM50/10.0/0.5 | 154 | 154 | 154 | AGREE |
-| empty-a | BLOSUM62/10.0/0.5 | — | — | — | INCOMPLETE |
-| empty-a | BLOSUM62/10.0/1.0 | — | — | — | INCOMPLETE |
-| empty-a | BLOSUM62/12.0/2.0 | — | — | — | INCOMPLETE |
-| empty-a | BLOSUM50/10.0/0.5 | — | — | — | INCOMPLETE |
-| gapped-input | BLOSUM62/10.0/0.5 | 321 | — | 310 | INCOMPLETE |
-| gapped-input | BLOSUM62/10.0/1.0 | 321 | — | 309 | INCOMPLETE |
-| gapped-input | BLOSUM62/12.0/2.0 | 321 | — | 305 | INCOMPLETE |
-| gapped-input | BLOSUM50/10.0/0.5 | 407 | — | 396 | INCOMPLETE |
+| empty-a | BLOSUM62/10.0/0.5 | — | EmptySequenceError | — | DECLARED_DEVIATION |
+| empty-a | BLOSUM62/10.0/1.0 | — | EmptySequenceError | — | DECLARED_DEVIATION |
+| empty-a | BLOSUM62/12.0/2.0 | — | EmptySequenceError | — | DECLARED_DEVIATION |
+| empty-a | BLOSUM50/10.0/0.5 | — | EmptySequenceError | — | DECLARED_DEVIATION |
+| gapped-input | BLOSUM62/10.0/0.5 | 321 | GapCharacterInInputError | 310 | DECLARED_DEVIATION |
+| gapped-input | BLOSUM62/10.0/1.0 | 321 | GapCharacterInInputError | 309 | DECLARED_DEVIATION |
+| gapped-input | BLOSUM62/12.0/2.0 | 321 | GapCharacterInInputError | 305 | DECLARED_DEVIATION |
+| gapped-input | BLOSUM50/10.0/0.5 | 407 | GapCharacterInInputError | 396 | DECLARED_DEVIATION |
 | identical | BLOSUM62/10.0/0.5 | 339 | 339 | 339 | AGREE |
 | identical | BLOSUM62/10.0/1.0 | 339 | 339 | 339 | AGREE |
 | identical | BLOSUM62/12.0/2.0 | 339 | 339 | 339 | AGREE |
@@ -68,6 +68,10 @@ witness. See harness/compare.py for verdict definitions.
 | single-substitution | BLOSUM62/10.0/1.0 | 334 | 334 | 334 | AGREE |
 | single-substitution | BLOSUM62/12.0/2.0 | 334 | 334 | 334 | AGREE |
 | single-substitution | BLOSUM50/10.0/0.5 | 424 | 424 | 424 | AGREE |
+| star-residue | BLOSUM62/10.0/0.5 | 44 | 44 | 44 | AGREE |
+| star-residue | BLOSUM62/10.0/1.0 | 44 | 44 | 44 | AGREE |
+| star-residue | BLOSUM62/12.0/2.0 | 44 | 44 | 44 | AGREE |
+| star-residue | BLOSUM50/10.0/0.5 | 58 | 58 | 58 | AGREE |
 | unrelated | BLOSUM62/10.0/0.5 | 30 | 30 | 30 | AGREE |
 | unrelated | BLOSUM62/10.0/1.0 | 30 | 30 | 30 | AGREE |
 | unrelated | BLOSUM62/12.0/2.0 | 30 | 30 | 30 | AGREE |
@@ -75,8 +79,17 @@ witness. See harness/compare.py for verdict definitions.
 
 ## Summary
 
-- AGREE: 52
+- AGREE: 56
 - PORT_DIVERGES: 0
 - IMPLEMENTATIONS_DIVERGE: 0
 - WITNESS_DEFECT_DOCUMENTED: 4
-- INCOMPLETE: 8
+- DECLARED_DEVIATION: 8
+- INCOMPLETE: 0
+
+## Cases with no legacy reference (not compared)
+
+The original rejects these inputs, so there is no jar score and no row
+above. They are covered by tests/golden against the port's specified
+behaviour (ADR 0007).
+
+- residue-j-o
