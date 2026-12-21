@@ -15,7 +15,7 @@ Format: see `.claude/agents/ba-architect.md`.
 | [0009](0009-emboss-length-1-alignment-witness-defect.md) | EMBOSS water misreports length-1 alignments (witness defect) | **Accepted** | Q-10 | No on the port; changes cross-check verdicts only. Not a deviation |
 | [0010](0010-whitelisted-residue-absent-from-matrix.md) | Whitelisted residue absent from the matrix scores 0.0 (`U`) | **Accepted** | Q-11 | No against the original; amends 0004 and 0007 |
 | [0011](0011-core-dependencies-and-align-matrix-loading.md) | `core/` may import `errors.py`; `align()` may load its matrix | **Accepted** | review JA-01 r1 | No; amends 0001 |
-| [0012](0012-maximum-sequence-length.md) | Maximum sequence length: 5,000 residues | **Accepted** | Q-07 | None within the cap |
+| [0012](0012-maximum-sequence-length.md) | Maximum sequence length: 5,000 residues | **Accepted** | Q-07 | None within the cap; above it, one declared deviation |
 
 The full set of six required by `CLAUDE.md` is now drafted, plus 0007 and 0008
 which arose from the register.
@@ -32,10 +32,16 @@ in passing by an implementing agent.
 |---|---|---|
 | `corpus/empty-a` | raises `EmptySequenceError` instead of returning `-Infinity` | 0006 |
 | `corpus/gapped-input` | raises `GapCharacterInInputError` instead of scoring `-` as 0.0 | 0008 |
+| any sequence over 5,000 residues (no corpus case) | raises `SequenceTooLongError`; the original aligns it until its heap or index limits | 0012 |
 
-Two. That is about the limit of what can honestly be called a faithful port.
-Each further deviation needs its own ADR, and a third should prompt a
-conversation about whether this is still a port at all.
+Three. The first two change the result for a corpus case. The third is a size
+limit the Product Owner ruled on (Q-07); it changes no result at or below 5,000
+residues. It was first recorded as "no new deviation" and corrected after review
+JA-08 round 3 (see ADR 0012, Errata).
+
+That is about the limit of what can honestly be called a faithful port. Each
+further deviation needs its own ADR and a conversation about whether this is
+still a port at all.
 
 ## Open questions still without an ADR
 
