@@ -132,6 +132,8 @@ def _jar_probes() -> list[tuple[str, str, float]]:
         ("LEADZERODEC", "0" * 5000 + "2", 2.0),
         # exponent bounded after the digit count, not before (jar: CLAMP)
         ("CLAMP", "0." + "0" * 150000 + "1e150001", 1.0),
+        # exponent limit grows with the trailing zeros (jar: EXPLIMIT, review 3)
+        ("EXPLIMIT", "1" + "0" * 1000 + "e-1000", 1.0),
         # long hex (jar: HEXCLAMP, HEXCLAMP2)
         ("HEXCLAMP", "0x0." + "0" * 30000 + "1p120000", 0.0625),
         ("HEXCLAMP2", "0x1" + "0" * 30000 + "p-119999", 2.0),
