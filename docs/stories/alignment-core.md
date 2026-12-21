@@ -331,10 +331,11 @@ Scenario: a 2000-residue pair aligns
   Then the score is 50.0
 
 Scenario: performance is acceptable at the realistic working size
-  Given two sequences of about 120 residues
+  Given two sequences of 160 residues
   When I align them
   Then it completes in well under a second
-  # Measured: ~3.6M cells/s in pure Python, so ~14,400 cells is a few ms.
+  # 160 is the Product Owner's realistic workload (ADR 0012). Measured: about
+  # 30 ms in pure Python. At the 5,000 cap it is 18 to 53 s (ADR 0012, Errata).
 
 Scenario: above the maximum of 5,000 residues, a clear error
   Given a sequence of 5,001 residues and a sequence of 60 residues
@@ -355,8 +356,6 @@ Scenario: exactly 5,000 residues is accepted
   Then no error is raised
   And the score is 33.0
   # The test uses 5,000 x 3, not 5,000 x 5,000, to stay fast.
-  # 160 residues is the Product Owner's realistic workload (ADR 0012); the
-  # timing scenario above still uses 120 because that is what the test does.
 ```
 
 ---

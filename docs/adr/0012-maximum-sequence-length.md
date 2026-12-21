@@ -78,3 +78,31 @@ thousand residues.
 
 **None within the cap.** Every corpus case is at most 2,000 residues and keeps
 its captured value.
+
+## Errata (2026-12-21)
+
+From review JA-08 round 3. The ruling itself (5,000 maximum, 160 workload) is
+unchanged; these correct statements made about it above.
+
+1. **The cap is a declared deviation.** "No new declared deviation; the
+   deviations table stays at two" is wrong. The original aligns inputs just
+   above the cap (5,001 `W` against `WWW` scores 33.0 in the jar); the port
+   raises `SequenceTooLongError`. `docs/adr/README.md` now lists it as the third.
+2. **Heap.** "None of the original's three failures can occur" holds for the
+   `short` wraparound and the `int` overflow. Heap exhaustion also depends on
+   the JVM: at 5,000 x 5,000 the original failed with `-Xmx64m` and succeeded
+   from `-Xmx128m` up.
+3. **Run time at the cap was not recorded.** In pure Python (ADR 0005), on the
+   Product Owner's Windows machine:
+
+   | size | port | original |
+   |---|---|---|
+   | 160 x 160 | about 0.03 s | not measured |
+   | 5,000 x 5,000, gaps 10.0/0.5 | 18 to 21 s | 0.7 s including JVM start |
+   | 5,000 x 5,000, gaps 10.1/0.3 | 53 s | not measured |
+
+   The last row is slower because those penalties need float32 rounding on every
+   operation. ADR 0005's "single-digit milliseconds" for 120 x 120 was also
+   optimistic: 18 to 27 ms was measured.
+4. **"Timed for" 160 residues** became true on 2026-12-21, when the timing test
+   moved from 120 x 120 to 160 x 160.
