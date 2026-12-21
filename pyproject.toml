@@ -26,9 +26,3 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
 strict = true
-
-[tool.ruff.lint.per-file-ignores]
-# QA-owned evidence (not editable by the dev agent); lint findings there are
-# reported to the Product Owner rather than fixed in place.
-"tests/golden/*" = ["F401", "I001"]
-"tests/harness/*" = ["E501"]
