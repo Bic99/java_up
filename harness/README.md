@@ -21,6 +21,26 @@ agents editing it.
 | `compare.py` | Three-way verdict for one case (`--case-dir` enables the ADR 0009 matrix-row oracle) |
 | `crosscheck_sweep.sh` | Whole corpus × gap-penalty grid → `docs/cross-check-report.md` |
 
+## Verdicts
+
+`AGREE`, `PORT_DIVERGES`, `IMPLEMENTATIONS_DIVERGE`,
+`WITNESS_DEFECT_DOCUMENTED` (ADR 0009), `INCOMPLETE`, and:
+
+`DECLARED_DEVIATION` -- the case's `meta.json` has a machine-readable
+`"declared_deviation": {"adr": "0006", "expected_error": "EmptySequenceError"}`
+and the port's `--json` output is exactly `{"error": "EmptySequenceError", ...}`.
+Jar and EMBOSS are not compared on such a row. Any other outcome on a declared
+case is not this verdict: a different error or a successful score is
+`PORT_DIVERGES`; missing/unparseable port output (a crash) is `INCOMPLETE`.
+Exit code 0. Declared today: `empty-a` (ADR 0006), `gapped-input` (ADR 0008).
+`tests/golden` asserts the same declared exception from the Python API.
+
+A case with `"no_legacy_reference"` in `meta.json` (`residue-j-o`, ADR 0007) is
+refused by the original, so it has no `expected/` directory and no sweep row;
+the sweep lists it under "Cases with no legacy reference".
+
+The sweep sets `PYTHONPATH=src` and `PYTHONUTF8=1` itself.
+
 ## Why EMBOSS
 
 JAligner and EMBOSS `water` implement the same published algorithm

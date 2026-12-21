@@ -1,0 +1,8 @@
+{
+  "case": "star-residue",
+  "testing": "'*' is whitelisted AND defined by BLOSUM62 (*:E = -4); ADR 0008's own example. Scoring it 0.0 instead would give 48.0, not 44.0",
+  "len_a": 9,
+  "len_b": 20,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py"
+}

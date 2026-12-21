@@ -10,6 +10,14 @@ set -uo pipefail
 # test that it actually runs rather than only that it exists.
 if python3 -c '' >/dev/null 2>&1; then PY=python3; else PY=python; fi
 
+# The caller should not have to set these. UTF-8 keeps the em dash in the
+# report intact on Windows; src/ on PYTHONPATH lets `-m jaligner_py` resolve
+# without an installed package (the repo's own src is prepended, so a stale
+# installed copy cannot shadow it).
+export PYTHONUTF8=1
+PYSEP=$($PY -c 'import os; print(os.pathsep)')
+export PYTHONPATH="src${PYTHONPATH:+${PYSEP}${PYTHONPATH}}"
+
 REPORT="docs/cross-check-report.md"
 CORPUS="corpus"
 # Sweep outputs are scratch. They must never land in corpus/*/expected/, which
@@ -44,9 +52,16 @@ mkdir -p docs
 } > "$REPORT"
 
 fail=0
+skipped=()
 for case_dir in "$CORPUS"/*/; do
   [ -d "$case_dir" ] || continue
   case_id=$(basename "$case_dir")
+  # A case the original rejects has no legacy reference to compare against
+  # (ADR 0007). It is listed below the table, never silently dropped.
+  if grep -q '"no_legacy_reference"' "${case_dir}meta.json" 2>/dev/null; then
+    skipped+=("$case_id")
+    continue
+  fi
   for params in "${PARAM_SETS[@]}"; do
     read -r matrix gapopen gapextend <<< "$params"
     tag="${matrix}-${gapopen}-${gapextend}"
@@ -75,9 +90,20 @@ done
   echo
   echo "## Summary"
   echo
-  for v in AGREE PORT_DIVERGES IMPLEMENTATIONS_DIVERGE WITNESS_DEFECT_DOCUMENTED INCOMPLETE; do
+  for v in AGREE PORT_DIVERGES IMPLEMENTATIONS_DIVERGE WITNESS_DEFECT_DOCUMENTED \
+           DECLARED_DEVIATION INCOMPLETE; do
     printf -- "- %s: %s\n" "$v" "$(grep -c "| $v |" "$REPORT" || true)"
   done
+  if [ "${#skipped[@]}" -gt 0 ]; then
+    echo
+    echo "## Cases with no legacy reference (not compared)"
+    echo
+    echo "The original rejects these inputs, so there is no jar score and no row"
+    echo "above. They are covered by tests/golden against the port's specified"
+    echo "behaviour (ADR 0007)."
+    echo
+    for c in "${skipped[@]}"; do echo "- $c"; done
+  fi
 } >> "$REPORT"
 
 echo "wrote $REPORT"

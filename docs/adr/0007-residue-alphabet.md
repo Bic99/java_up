@@ -2,7 +2,7 @@
 
 Date: 2026-12-20
 Accepted: 2026-12-20
-Status: **Accepted**
+Status: **Accepted** (amended by [0010](0010-whitelisted-residue-absent-from-matrix.md))
 Deciders: Product Owner (Terry) | ba-architect agent
 Resolves: Q-03
 

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jaligner-py"
+version = "0.1.0"
+description = "Python port of JAligner's Smith-Waterman-Gotoh local alignment"
+requires-python = ">=3.12"
+dependencies = []  # stdlib only at runtime (ADR 0005)
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jaligner_py"]
+
+[tool.pytest.ini_options]
+# Lets pytest find the src/ layout without an install (ADR 0001).
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+
+[tool.ruff.lint.per-file-ignores]
+# QA-owned evidence (not editable by the dev agent); lint findings there are
+# reported to the Product Owner rather than fixed in place.
+"tests/golden/*" = ["F401", "I001"]
+"tests/harness/*" = ["E501"]

@@ -4,5 +4,9 @@
   "len_a": 0,
   "len_b": 60,
   "seed": 20261219,
-  "generator": "harness/make_corpus.py"
+  "generator": "harness/make_corpus.py",
+  "declared_deviation": {
+    "adr": "0006",
+    "expected_error": "EmptySequenceError"
+  }
 }

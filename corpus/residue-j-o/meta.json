@@ -1,0 +1,17 @@
+{
+  "case": "residue-j-o",
+  "testing": "J (Leu/Ile) and O (pyrrolysine): rejected by the original, matrix-dependent in the port (ADR 0007). NO LEGACY REFERENCE: the jar refuses this input, so the case is tested against the port's specified behaviour",
+  "len_a": 31,
+  "len_b": 31,
+  "seed": 20261219,
+  "generator": "harness/make_corpus.py",
+  "no_legacy_reference": {
+    "adr": "0007",
+    "reason": "the original's SequenceParser rejects J and O, so there is no captured score; no expected/ directory exists for this case",
+    "port_expected_error": "UnknownResidueError",
+    "matrices": [
+      "BLOSUM62",
+      "BLOSUM50"
+    ]
+  }
+}

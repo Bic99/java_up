@@ -2,7 +2,7 @@
 
 Module: `src/jaligner_py/core/`, `src/jaligner_py/io/`
 Derived from: `docs/questions/alignment-core-questions.md`
-Governed by: ADRs 0001–0008 (all **Accepted**)
+Governed by: ADRs 0001–0012 (all **Accepted**)
 
 Every expected value below was captured from the legacy jar, built from the
 commit recorded in `corpus/PROVENANCE.md`. None was calculated by hand.
@@ -172,7 +172,7 @@ Scenario: the harness records this as intentional
 > want the tool to tell me, rather than returning a score that is quietly too
 > high.
 
-ADRs: **0008**, **0004** — **declared deviation**
+ADRs: **0008**, **0004**, 0010 — **declared deviation**
 
 ```gherkin
 Scenario: the original scores '-' as a free position
@@ -199,10 +199,13 @@ Scenario: a matrix that DOES define '-' is honoured
   And '-' is scored from that matrix
 
 Scenario: '*' is accepted, because BLOSUM62 defines it
-  Given the corpus case "nonstandard-residues"
+  Given the corpus case "star-residue"
+  # a = ACD*FGHIK, b = ACDEFGHIKLMNPQRSTVWY
   When I align with BLOSUM62, open 10.0, extend 0.5
-  Then the score is 132.0
+  Then the score is 44.0
   And no error is raised
+  # '*' scores -4 against E from the matrix. A silent 0.0 would give 48.0.
+  # The case "nonstandard-residues" (132.0) covers X, B, Z and U, not '*'.
 ```
 
 ---
@@ -212,7 +215,7 @@ Scenario: '*' is accepted, because BLOSUM62 defines it
 > As a user with files of varying tidiness, I want the port to accept
 > everything the original accepted, so that migrating does not break my inputs.
 
-ADRs: 0007 (accepted), 0001
+ADRs: 0007 (accepted), 0001, 0008 (`-`, `*`), 0010 (`U`)
 
 ```gherkin
 Scenario: lowercase is silently uppercased
@@ -238,7 +241,7 @@ Scenario Outline: the residue whitelist
     | X       | accepted, scored from the matrix             |
     | B       | accepted, scored from the matrix             |
     | Z       | accepted, scored from the matrix             |
-    | U       | accepted, scored from the matrix             |
+    | U       | accepted, scores 0.0 (BLOSUM62 has no U; ADR 0010) |
     | J       | UnknownResidueError (BLOSUM62 defines no J)  |
     | O       | UnknownResidueError (BLOSUM62 defines no O)  |
     | *       | accepted, scored from the matrix             |
@@ -249,6 +252,13 @@ Scenario: the error names the matrix, not just the residue
   Then UnknownResidueError is raised
   And the message names both the residue and the matrix that lacks it
   # ADR 0007: actionable means telling the user which matrix to change.
+
+Scenario: a whitelisted residue the matrix lacks scores 0.0
+  Given a sequence containing "U"
+  When I align "AUC" against itself with BLOSUM62, open 10.0, extend 0.5
+  Then the score is 13.0
+  # A:A 4 + C:C 9, and U:U adds exactly 0.0. BLOSUM62 defines no U row, and
+  # the original's zero-initialised float[127][127] scored it 0.0 too (ADR 0010).
 ```
 
 ---
@@ -258,7 +268,7 @@ Scenario: the error names the matrix, not just the residue
 > As a user with a custom scoring matrix, I want my matrix file to load exactly
 > as it did before.
 
-ADRs: **0004** (accepted)
+ADRs: **0004** (accepted), 0010 (limits where the error applies), 0011
 
 ```gherkin
 Scenario: the bundled matrices are byte-identical to the original's
@@ -276,12 +286,18 @@ Scenario: asymmetric matrices are preserved
   When I load it
   Then both values are preserved independently
 
-Scenario: an undefined residue pair raises rather than scoring zero
+Scenario: an undefined residue pair raises at the matrix level
   Given a matrix that defines no entry for a residue pair
-  When that pair is scored
+  When ScoringMatrix.score is asked for that pair
   Then UndefinedResiduePairError is raised
   # The root defect: float[127][127] cannot distinguish "defined as 0.0" from
   # "never defined". ADR 0004 makes the distinction explicit.
+  # Scope after ADR 0010: this is NOT what an align() user sees for a residue
+  # the original's whitelist accepts. A whitelisted residue the matrix lacks
+  # (U in BLOSUM62 and BLOSUM50) scores 0.0 against everything, as the
+  # original did. UndefinedResiduePairError remains for the matrix API and for
+  # residues the original itself would reject. The align()-level behaviour
+  # for U is the last scenario of JA-06.
 
 Scenario: the dense and sparse representations agree
   Given any bundled matrix
@@ -303,8 +319,8 @@ Scenario: BLOSUM50 produces the captured scores
 > As an operator, I want a clear error above the supported length rather than a
 > silent wraparound or an opaque out-of-memory failure.
 
-ADRs: 0005. Relates to Q-07, **still open** — the cap depends on the realistic
-maximum sequence length, which is a question for the bioinformaticians.
+ADRs: 0005, **0012** (accepted). Resolves Q-07: the Product Owner ruled a
+maximum of 5,000 residues per sequence; the realistic workload is 160.
 
 ```gherkin
 Scenario: a 2000-residue pair aligns
@@ -320,13 +336,27 @@ Scenario: performance is acceptable at the realistic working size
   Then it completes in well under a second
   # Measured: ~3.6M cells/s in pure Python, so ~14,400 cells is a few ms.
 
-Scenario: above the documented maximum, a clear error
-  Given sequences longer than the configured maximum
-  When I align them
-  Then a clear error names the limit and the actual lengths
+Scenario: above the maximum of 5,000 residues, a clear error
+  Given a sequence of 5,001 residues and a sequence of 60 residues
+  When I align them with BLOSUM62, open 10.0, extend 0.5
+  Then SequenceTooLongError is raised
+  And the message names the limit 5000 and both lengths, 5001 and 60
+  And the message says which sequence (A or B) is over
+  # Whitespace is removed before counting (ADR 0012). Tests:
+  # tests/unit/test_limits.py. The same check applies in align_files() and
+  # the CLI, where --json reports "SequenceTooLongError".
   # The original's real limits: short gap sizes wrap above 32,767; m*n
   # overflows int above ~46,341 per sequence; and 20,000 x 20,000 exhausted a
   # 1 GB heap in testing while 5,000 x 5,000 succeeded at 623.5.
+
+Scenario: exactly 5,000 residues is accepted
+  Given a sequence of 5,000 residues and the sequence "WWW"
+  When I align them with BLOSUM62, open 10.0, extend 0.5
+  Then no error is raised
+  And the score is 33.0
+  # The test uses 5,000 x 3, not 5,000 x 5,000, to stay fast.
+  # 160 residues is the Product Owner's realistic workload (ADR 0012); the
+  # timing scenario above still uses 120 because that is what the test does.
 ```
 
 ---

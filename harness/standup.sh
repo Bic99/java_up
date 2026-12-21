@@ -47,7 +47,7 @@ mkdir -p docs/standups
   echo
   echo "## Evidence"
   if [ -f docs/cross-check-report.md ]; then
-    for v in AGREE PORT_DIVERGES IMPLEMENTATIONS_DIVERGE WITNESS_DEFECT_DOCUMENTED INCOMPLETE; do
+    for v in AGREE PORT_DIVERGES IMPLEMENTATIONS_DIVERGE WITNESS_DEFECT_DOCUMENTED DECLARED_DEVIATION INCOMPLETE; do
       printf -- "- %s: %s\n" "$v" "$(grep -c "| $v |" docs/cross-check-report.md)"
     done
   else
